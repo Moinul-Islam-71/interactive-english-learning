@@ -33,6 +33,22 @@ navFaq?.addEventListener("click", scrollToFaq)
 btnFaq?.addEventListener("click", scrollToFaq)
 
 
+
+
+// lesson_btn
+
+function handleLessonClick(btn, level) {
+    
+    document.querySelectorAll('.lesson_btn').forEach(b => b.classList.add("btn-outline"));
+    
+    btn.classList.toggle("btn-outline")
+
+    load_Lesson_Words(level);
+}
+
+
+
+
 function displayData(allData) {
     const lesson_container = getID("lesson_container");
 
@@ -45,8 +61,10 @@ function displayData(allData) {
         const lesson_BTN =
             `
         <button 
+            onclick="handleLessonClick(this, '${level_no}')"
+            
             data-level = "${level_no}"
-            class="btn btn-outline btn-primary">
+            class="btn lesson_btn btn-outline btn-primary">
             <i class="fa-solid fa-book-open"></i>Lesson-${level_no}
          </button>
         `
@@ -62,6 +80,9 @@ function displayData(allData) {
 const loadData = async () => {
 
     const all_Lessons_URL = "https://openapi.programming-hero.com/api/levels/all";
+
+    const lesson_container = getID("lesson_container");
+    lesson_container.innerHTML = `<div class="flex justify-center p-10"><span class="loading loading-spinner text-primary loading-lg"></span></div>`;
 
     try {
 
@@ -117,6 +138,13 @@ lesson_container.addEventListener("click",
 
 
 
+
+
+
+
+
+
+
 const load_Lesson_Words = async (levelNumber) => {
 
     const levelWords_URL = `https://openapi.programming-hero.com/api/level/${levelNumber}`;
@@ -141,110 +169,6 @@ const load_Lesson_Words = async (levelNumber) => {
     }
 
 }
-
-function pronounceWord(word) {
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = 'en-EN'; // Japanese
-    window.speechSynthesis.speak(utterance);
-}
-
-const hide_Word_Screen = () => {
-    const word_details_container = getID(`word-details-container`);
-    
-    word_details_container.classList.add("hidden");
-    word_details_container.classList.remove("flex", "justify-center", "items-center")
-    
-    word_details_container.innerHTML = "";
-    
-    document.body.classList.remove("overflow-hidden");
-}
-
-getID(`word-details-container`).addEventListener("click", (e) => {
-    
-    if (e.target.id === "word-details-container") {
-        hide_Word_Screen();
-    }
-
-});
-
-const displayWord = (data) => {
-
-    const { word, sentence, synonyms, pronunciation, meaning, id } = data;
-    const finalMeaning = (!meaning) ? pronunciation : meaning; 
-
-    const word_details_container = getID(`word-details-container`);
-    word_details_container.classList.remove("hidden")
-    word_details_container.classList.add("flex", "justify-center", "items-center")
-    word_details_container.innerHTML = ""
-
-
-    let synonymsHTML = '';
-    
-    if (synonyms && synonyms.length > 0) {
-        synonymsHTML = `
-            <div class="space-y-1">
-                <h5 class="font-bangla font-bold text-md">সমার্থক শব্দগুলো</h5>
-                <div class="flex flex-wrap gap-2">
-                    ${synonyms.map(syn => `<button class="btn btn-sm btn-ghost border-slate-300 capitalize">${syn}</button>`).join('')}
-                </div>
-            </div>`;
-    }
-
-
-    const word_details_card = 
-    
-        `<div class="p-6 rounded-lg bg-pink-50/70">
-            <div class="p-8 text-left border rounded-lg border-blue-400/30 space-y-5">
-                <h2 class="font-bold text-slate-800 text-2xl capitalize">${word} <span class="font-bangla">(<i
-                            class="fa-solid fa-microphone"></i>${pronunciation})</span></h2>
-
-                <div>
-                    <h4 class="font-bold capitalize text-md">meaning</h4>
-                    <p class="font-bangla font-medium">${finalMeaning}</p>
-                </div>
-
-                <div>
-                    <h4 class="font-bold capitalize text-md">example</h4>
-                    <p class="font-medium">${sentence}</p>
-                </div>
-
-                ${synonymsHTML}
-
-
-            </div>
-
-            <button 
-                onclick="hide_Word_Screen()"
-                class="btn btn-primary mt-6 capitalize">Complete Learning</button>
-        </div>`
-
-        word_details_container.insertAdjacentHTML("beforeend", word_details_card)
-}
-
-
-const fetchWordDetails = async (id) => {
-    const word_URL = `https://openapi.programming-hero.com/api/word/${id}`
-
-    try {
-        const response = await fetch(word_URL);
-
-        if(!response.ok) {
-            throw new Error(`HTTP Error | status: ${response.status}`)
-        }
-
-        const result = await response.json();
-        const data = result.data;
-
-        displayWord(data);
-    }
-
-    catch (error) {
-        console.error("Error found: ", error)
-    }
-}
-
-
-
 
 const displayWords = (allData) => {
     const card_container = getID("card_container");
@@ -279,7 +203,7 @@ const displayWords = (allData) => {
             const meaning = data.meaning;
             const pronunciation = data.pronunciation;
             const id = data.id;
-            
+
 
 
             const card =
@@ -316,6 +240,117 @@ const displayWords = (allData) => {
 
 
 }
+
+
+
+
+
+
+
+function pronounceWord(word) {
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = 'en-EN'; // Japanese
+    window.speechSynthesis.speak(utterance);
+}
+
+const hide_Word_Screen = () => {
+    const word_details_container = getID(`word-details-container`);
+
+    word_details_container.classList.add("hidden");
+    word_details_container.classList.remove("flex", "justify-center", "items-center")
+
+    word_details_container.innerHTML = "";
+
+    document.body.classList.remove("overflow-hidden");
+}
+
+getID(`word-details-container`).addEventListener("click", (e) => {
+
+    if (e.target.id === "word-details-container") {
+        hide_Word_Screen();
+    }
+
+});
+
+const displayWord = (data) => {
+
+    const { word, sentence, synonyms, pronunciation, meaning, id } = data;
+    const finalMeaning = (!meaning) ? pronunciation : meaning;
+
+    const word_details_container = getID(`word-details-container`);
+    word_details_container.classList.remove("hidden")
+    word_details_container.classList.add("flex", "justify-center", "items-center")
+    word_details_container.innerHTML = ""
+
+
+    let synonymsHTML = '';
+
+    if (synonyms && synonyms.length > 0) {
+        synonymsHTML = `
+            <div class="space-y-1">
+                <h5 class="font-bangla font-bold text-md">সমার্থক শব্দগুলো</h5>
+                <div class="flex flex-wrap gap-2">
+                    ${synonyms.map(syn => `<button class="btn btn-sm btn-ghost border-slate-300 capitalize">${syn}</button>`).join('')}
+                </div>
+            </div>`;
+    }
+
+
+    const word_details_card =
+
+        `<div class="p-6 rounded-lg bg-pink-50/70">
+            <div class="p-8 text-left border rounded-lg border-blue-400/30 space-y-5">
+                <h2 class="font-bold text-slate-800 text-2xl capitalize">${word} <span class="font-bangla">(<i
+                            class="fa-solid fa-microphone"></i>${pronunciation})</span></h2>
+
+                <div>
+                    <h4 class="font-bold capitalize text-md">meaning</h4>
+                    <p class="font-bangla font-medium">${finalMeaning}</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold capitalize text-md">example</h4>
+                    <p class="font-medium">${sentence}</p>
+                </div>
+
+                ${synonymsHTML}
+
+
+            </div>
+
+            <button 
+                onclick="hide_Word_Screen()"
+                class="btn btn-primary mt-6 capitalize">Complete Learning</button>
+        </div>`
+
+    word_details_container.insertAdjacentHTML("beforeend", word_details_card)
+}
+
+
+const fetchWordDetails = async (id) => {
+    const word_URL = `https://openapi.programming-hero.com/api/word/${id}`
+
+    try {
+        const response = await fetch(word_URL);
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error | status: ${response.status}`)
+        }
+
+        const result = await response.json();
+        const data = result.data;
+
+        displayWord(data);
+    }
+
+    catch (error) {
+        console.error("Error found: ", error)
+    }
+}
+
+
+
+
 
 
 
