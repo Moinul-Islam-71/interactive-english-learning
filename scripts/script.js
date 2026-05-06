@@ -34,6 +34,60 @@ btnFaq?.addEventListener("click", scrollToFaq)
 
 
 
+const handleLevelButton = (isLoading) => {
+    const lesson_container = document.getElementById(`lesson_container`);
+
+    if(isLoading) {
+        lesson_container.innerHTML = "";
+
+        lesson_container.innerHTML = `
+            <span class="loading loading-spinner text-primary"></span>
+        `
+    }
+}
+
+
+
+const loadData = async () => {
+
+    const all_Lessons_URL = "https://openapi.programming-hero.com/api/levels/all";
+
+    const lesson_container = getID("lesson_container");
+
+    handleLevelButton(true);
+
+    try {
+
+        const response = await fetch(all_Lessons_URL);
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error | status: ${response.status}`)
+        }
+
+        const jsonObject = await response.json();
+
+        setTimeout(() => {
+            displayData(jsonObject.data);
+        }, 800)
+
+    }
+
+
+    catch (error) {
+        console.error("Error found: ", error);
+
+        getID("card_container").innerHTML = `
+            <p class="text-error text-center w-full">Something went wrong!</p>
+        `;
+    }
+
+    finally {
+        console.log("loading finished")
+    }
+}
+
+loadData()
+
 
 // lesson_btn
 
@@ -76,39 +130,8 @@ function displayData(allData) {
 }
 
 
+// .....................................................................................................
 
-const loadData = async () => {
-
-    const all_Lessons_URL = "https://openapi.programming-hero.com/api/levels/all";
-
-    const lesson_container = getID("lesson_container");
-    lesson_container.innerHTML = `<div class="flex justify-center p-10"><span class="loading loading-spinner text-primary loading-lg"></span></div>`;
-
-    try {
-
-        const response = await fetch(all_Lessons_URL);
-
-        if (!response.ok) {
-            throw new Error(`HTTP Error | status: ${response.status}`)
-        }
-
-        const jsonObject = await response.json();
-
-        displayData(jsonObject.data);
-
-    }
-
-
-    catch (error) {
-        console.error("Error found: ", error);
-    }
-
-    finally {
-        console.log("loading finished")
-    }
-}
-
-loadData()
 
 
 const lesson_container = getID(`lesson_container`);
@@ -137,17 +160,29 @@ lesson_container.addEventListener("click",
 )
 
 
+const toggleLevelSpinner = (isLoading) => {
+    const card_container = getID("card_container");
+    const instruction_container = getID("instruction_container");
 
+    if(isLoading) {
+        card_container.innerHTML = `
+            <div class="flex justify-center items-center w-full min-h-[200px]">
+                <span class="loading loading-spinner loading-lg text-primary"></span>
+            </div>
+        `;
+        instruction_container.classList.add("hidden");
+    }
 
-
-
-
-
+    // লোডিং শেষ হলে displayWords ফাংশন এমনিতেই innerHTML ক্লিয়ার করে নতুন ডেটা বসাবে, 
+    // তাই আলাদা করে এখানে ক্লিয়ার করার প্রয়োজন নেই।
+}
 
 
 const load_Lesson_Words = async (levelNumber) => {
 
     const levelWords_URL = `https://openapi.programming-hero.com/api/level/${levelNumber}`;
+
+    toggleLevelSpinner(true)
 
     try {
         const response = await fetch(levelWords_URL);
@@ -161,7 +196,9 @@ const load_Lesson_Words = async (levelNumber) => {
 
         console.log("load_Lesson_Words")
 
-        displayWords(data);
+        setTimeout(() => {
+            displayWords(data);
+        }, 1000);
     }
 
     catch (error) {
@@ -183,13 +220,12 @@ const displayWords = (allData) => {
         instruction_container.classList.remove("hidden")
         instruction_container.classList.add("flex", "flex-col", "justify-center", "items-center");
 
-        instruction_container.innerHTML =
-            `
-        <img src="./assets/exclaimation.svg" class="w-[clamp(150px,25vw,180px)] h-[clamp(150px,25vw,180px)] mb-4" alt="caution">
+        instruction_container.innerHTML =  `
+            <img src="./assets/exclaimation.svg" class="w-[clamp(150px,25vw,180px)] h-[clamp(150px,25vw,180px)] mb-4" alt="caution">
 
-        <p class="font-bangla text-slate-700 font-medium text-[clamp(1rem,2vw,1.125rem)] mb-2">এই <span class="font-poppins">Lesson</span> এ এখনো কোন <span class="font-poppins">Vocabulary</span> যুক্ত করা হয়নি।</p>
+            <p class="font-bangla text-slate-700 font-medium text-[clamp(1rem,2vw,1.125rem)] mb-2">এই <span class="font-poppins">Lesson</span> এ এখনো কোন <span class="font-poppins">Vocabulary</span> যুক্ত করা হয়নি।</p>
 
-        <h3 class="font-bangla text-4xl font-bold text-slate-700 text-[clamp(1.5rem,5vw,2.25rem)] leading-tight">নেক্সট <span class="font-poppins">Lesson</span> এ যান</h3>
+            <h3 class="font-bangla text-4xl font-bold text-slate-700 text-[clamp(1.5rem,5vw,2.25rem)] leading-tight">নেক্সট <span class="font-poppins">Lesson</span> এ যান</h3>
         `
 
         return;
@@ -243,6 +279,7 @@ const displayWords = (allData) => {
 
 
 
+// .....................................................................................................
 
 
 
@@ -285,12 +322,14 @@ const displayWord = (data) => {
 
     let synonymsHTML = '';
 
+
+    // synonyms array theke map diye each element ekta button er moddhe deya hoyese and oi sob button guloke pore string e convert kore arekta html er vitore rakha hoyese then oi html pore modal er moddhe rakha hoyese!
     if (synonyms && synonyms.length > 0) {
         synonymsHTML = `
             <div class="space-y-1">
                 <h5 class="font-bangla font-bold text-md">সমার্থক শব্দগুলো</h5>
                 <div class="flex flex-wrap gap-2">
-                    ${synonyms.map(syn => `<button class="btn btn-sm btn-ghost border-slate-300 capitalize">${syn}</button>`).join('')}
+                    ${synonyms.map(syn => `<button class="btn btn-sm btn-ghost border-slate-300 capitalize">${syn}</button>`).join('')} 
                 </div>
             </div>`;
     }
