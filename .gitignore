@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment Variables (যদি ভবিষ্যতে ব্যবহার করেন)
+.env
+.env.local
+
+# Editor Specific Files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS Specific Files
+.DS_Store
+Thumbs.db
